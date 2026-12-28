@@ -30,7 +30,7 @@ const fresh = hero => { const S = { v: 2, clues: [], ch: 1, day: 1, t: 0, map: '
 const newGame = hero => { S = fresh(hero); ensureCh(1); enter(); save(); };
 const save = () => { if (!S) return; S.px = P.x; S.py = P.y; snap = JSON.stringify(S); store.set(SAVE, JSON.parse(snap)); };
 const load = d => { S = JSON.parse(typeof d == 'string' ? d : JSON.stringify(d)); S.ch = S.ch || 1; for (const k in ITEM) S.inv[k] = S.inv[k] || 0; S.bp = S.bp || {}; ensureCh(S.ch); if (S.f.valve || S.ch > 2) cleanCanal(); if (S.v < 2) { S.v = 2; S.clues = []; S.nodes = {}; if (S.map == 'grave') { S.px = 5.5 * T; S.py = 27 * T; } } snap = JSON.stringify(S); enter(); };
-const enter = () => { zs = []; haz = []; shots = []; drops = []; fx = []; lure = null; coreHit = null; npcs = []; P.x = S.px; P.y = S.py; P.inv = 0; P.hide = 0; P.cd = 0; P.noise = 0; bossRef = null; fields = {}; stash = null; syncNpcs(); if (!isNight()) dayZ(); };
+const enter = () => { zs = []; haz = []; shots = []; drops = []; fx = []; lure = null; coreHit = null; npcs = []; P.x = S.px; P.y = S.py; P.inv = 0; P.hide = 0; P.cd = 0; P.noise = 0; bossRef = null; fields = {}; stash = null; laneSync(); syncNpcs(); if (!isNight()) dayZ(); };
 let bossRef = null, fields = {}, stash = null;
 
 /* ---------- ชนสิ่งกีดขวาง ---------- */
@@ -208,7 +208,7 @@ const gameOver = why => { if (mode != 'play') return; mode = 'dead'; sfx('dead')
 const retry = () => { load(snap); if (S.f.cp) { S.f.tries = (S.f.tries || 0) + 1; S.hp[S.hero] = maxHp(); snap = JSON.stringify(S); store.set(SAVE, S); } mode = 'play'; paused = 0; hud(); };
 
 /* ---------- เดินเวลา ---------- */
-const step = dt => { tick++; const fast = P.hide ? 7 : 1;
+const step = dt => { tick++; if (tick % 50 == 1) laneSync(); const fast = P.hide ? 7 : 1;
   const sp = 64 * (S.speed > 0 ? 1.2 : 1) * (S.hunger <= 0 || S.thirst <= 0 ? .75 : 1); P.cd -= dt; P.inv -= dt; P.hit -= dt; P.swing -= dt; P.useT -= dt; P.noise -= dt * fast; P.act -= dt; if (fadeT > 0) fadeT -= dt;
   if (!P.hide) { const l = Math.hypot(IN.mx, IN.my); if (l > .15) { const k = Math.min(1, l) / l; move(P, IN.mx * k * sp * dt, IN.my * k * sp * dt, 4, 'p'); if (P.swing <= 0) { turn(P, IN.mx, IN.my); if (!(IN.ax || IN.ay)) P.ang = Math.atan2(IN.my, IN.mx); } P.step += dt * 8; ghostMoved = 0; } else P.step = 0; if (IN.fire || (opt.aim == 'stick' && Math.hypot(IN.ax, IN.ay) > .35)) attack(); if (IN.use && P.act <= 0) { const t = target(); if (t && (t.hold || IN.use == 1)) { P.act = t.hold ? .3 : .4; IN.use = 2; t.f(); if (mode != 'play') return; } } }
   if (S.f.boss && M().inside && P.y > (M().h - 1) * T + 2) { P.y -= 8; toast('ออกไปไม่ได้จนกว่าเรื่องจะจบ'); }
