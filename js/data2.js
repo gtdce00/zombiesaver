@@ -37,9 +37,9 @@ const NOTES3 = [
   { id: 'n12', t: 'แฟ้มบริษัท หน้า 3', x: 'รายชื่อผู้ป่วยส่งต่อโรงพยาบาล 26 ราย อาการเดียวกันทั้งหมด\n\nผู้ลงนามรับรอง: แพทย์คนเดียวกันทุกใบ แม้ใบที่ลงวันที่ก่อนเขาเริ่มงาน' }];
 
 const CHAP = {
-  1: { n: 'สุสานหมอกลง', map: 'grave', boss: 'king', res: ['mint', 'kla'], alt: 'sk', wave: [0, 7, 11, 15, 12], clues: CLUES, notes: NOTES, cn: 'คดีผู้ทดลองหมายเลข 7', c0: CLUE0, ent: [93, 27], out: 'สุสาน' },
-  2: { n: 'หมู่บ้านกลางทุ่งนา', map: 'village', boss: 'buff', res: ['thong', 'maew'], alt: 'r', wave: [0, 8, 12, 16, 12], clues: CLUES2, notes: NOTES2, cn: 'เรื่องของเจ้าบุญมี', c0: 'แผนที่ลำคลองติดอยู่หลังชั้นหนังสือ มีคนวงโรงสูบน้ำไว้และเขียนว่า "ต้นเหตุอยู่เหนือน้ำ ไม่ใช่ในสุสาน"', ent: [93, 30.6], out: 'หมู่บ้าน', q: 'คุณรู้จักควายตัวนี้แล้ว จะทำอย่างไร', cue: ['สั่นกระดึงเรียกบุญมีกลับบ้าน', 'สู้เลย'] },
-  3: { n: 'โรงเรียนร้าง', map: 'school', boss: 'head', res: ['nam', 'chai'], alt: 'r', wave: [0, 8, 12, 15, 12], clues: CLUES3, notes: NOTES3, cn: 'เรื่องของครูใหญ่', c0: 'ตารางเรียนเก่าติดอยู่หลังชั้นหนังสือ มีลายมือเขียนว่า "ห้องครูใหญ่ล็อกจากข้างในทุกคืน กุญแจสำรองอยู่กับภารโรง"', ent: [93, 30.6], out: 'โรงเรียน', q: 'คุณรู้แล้วว่าครูใหญ่รออะไรอยู่ จะทำอย่างไร', cue: ['บอกว่านักเรียนกลับบ้านครบแล้ว', 'สู้เลย'] } };
+  1: { n: 'สุสานหมอกลง', map: 'grave', boss: 'king', res: ['mint', 'kla'], alt: 'sk', wave: [0, 7, 11, 15, 12], clues: CLUES, notes: NOTES, cn: 'เรื่องของพระเอกลิเก', c0: CLUE0, ent: [93, 27], out: 'สุสาน' },
+  2: { n: 'หมู่บ้านกลางทุ่งนา', map: 'village', boss: 'buff', res: ['thong', 'maew'], alt: 'r', wave: [0, 8, 12, 16, 12], clues: CLUES2, notes: NOTES2, cn: 'เรื่องของเจ้าบุญมี', c0: 'แผนที่ลำคลองติดอยู่หลังชั้นหนังสือ มีคนวงโรงสูบน้ำไว้และเขียนว่า "ต้นเหตุอยู่เหนือน้ำ ไม่ใช่ในสุสาน"', ent: [93, 30.6], out: 'หมู่บ้าน' },
+  3: { n: 'โรงเรียนร้าง', map: 'school', boss: 'head', res: ['nam', 'chai'], alt: 'r', wave: [0, 8, 12, 15, 12], clues: CLUES3, notes: NOTES3, cn: 'เรื่องของครูใหญ่', c0: 'ตารางเรียนเก่าติดอยู่หลังชั้นหนังสือ มีลายมือเขียนว่า "ห้องครูใหญ่ล็อกจากข้างในทุกคืน กุญแจสำรองอยู่กับภารโรง"', ent: [93, 30.6], out: 'โรงเรียน' } };
 const CC = () => CHAP[S ? S.ch : 1], ALLCH = [1, 2, 3];
 
 /* ---------- แผนที่ ---------- */
@@ -82,7 +82,7 @@ const buildSchool = () => {
   scatter(m, 'rock', 22); scatter(m, 'ore', 12); scatter(m, 'scrap', 22, ['bike', 'scrap', 'bike']); scatter(m, 'berry', 16); scatter(m, 'herb', 17); scatter(m, 'crate', 16); scatter(m, 'ash', 9);
   fenceRow(m, 49, 53); m.exit = { x: 95, y: 28, w: 1, h: 6, to: 'base', tx: 2.5, ty: 19 }; m.start = { x: 93, y: 30.6 }; m.sp = [[2, 30]]; m.pal = 'school'; buildIn('school'); };
 const BUILD = { grave: () => buildGrave(), village: buildVillage, school: buildSchool };
-let curCh = 0; const ensureCh = n => { curCh = n; for (const k in BUILD) if (!MAPS[k]) BUILD[k](); };
+let curCh = 0; const ensureCh = n => { curCh = n; for (const k in BUILD) if (!MAPS[k]) { BUILD[k](); addFinale(MAPS[k]); } };
 
 /* ---------- ในอาคาร ---------- */
 const W1 = (x, y) => ['ward', x, y, 2, 1, 0, 0, { hide: 1 }];
