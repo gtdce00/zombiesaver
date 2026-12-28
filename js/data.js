@@ -32,8 +32,8 @@ const CHAR = {
   kla: { n: 'หมวดกล้า', j: 'ตำรวจ', a: 'ปืนพกแรงขึ้น 50%', w: 'ยิงป้องกันฐาน' },
   tham: { n: 'ธาม', j: 'ไม่ยอมบอก', a: '', w: 'หาสมุนไพรทุกเช้า', npc: 1 },
   jane: { n: 'เสียงจากวิทยุ', j: '' }, king: { n: 'ราชาโครงกระดูก', j: '' } };
-const JOBS = [['routine', 'ทำงานประจำ'], ['guard', 'เฝ้ายาม'], ['build', 'ต่อเติมฐาน'], ['repair', 'ซ่อมแซม'], ['s_wood', 'ไปหาไม้'], ['s_stone', 'ไปหาหินและเหล็ก'], ['s_food', 'ไปหาอาหารและน้ำ'], ['s_cloth', 'ไปหาผ้าและสมุนไพร'], ['s_part', 'ไปหาอะไหล่และกำมะถัน'], ['follow', 'ออกไปกับเรา']];
-const SCAV = { s_wood: { wood: 9 }, s_stone: { stone: 5, iron: 3 }, s_food: { rawf: 4, raww: 3, coal: 2 }, s_cloth: { cloth: 4, herb: 2 }, s_part: { part: 2, sulfur: 3 } }, SPECIAL = { sing: 's_stone', fah: 's_cloth', mint: 's_cloth', ake: 's_part', kla: 's_part', khem: 's_wood', tham: 's_cloth', thong: 's_food', maew: 's_cloth', nam: 's_part', chai: 's_wood' };
+const JOBS = [['routine', 'ใช้ชีวิตตามถนัด'], ['guard', 'เฝ้ายาม'], ['build', 'สร้างตามแบบแปลน'], ['repair', 'ซ่อมแซม'], ['s_wood', 'ไปหาไม้'], ['s_stone', 'ไปหาหินและเหล็ก'], ['s_food', 'ไปหาอาหารและน้ำ'], ['s_cloth', 'ไปหาผ้าและสมุนไพร'], ['s_part', 'ไปหาอะไหล่และกำมะถัน'], ['follow', 'ออกไปกับเรา']];
+const SCAV = { s_wood: { wood: 18 }, s_stone: { stone: 10, iron: 6 }, s_food: { rawf: 8, raww: 6, coal: 4 }, s_cloth: { cloth: 8, herb: 4 }, s_part: { part: 4, sulfur: 6 } }, SPECIAL = { sing: 's_stone', fah: 's_cloth', mint: 's_cloth', ake: 's_part', kla: 's_part', khem: 's_wood', tham: 's_cloth', thong: 's_food', maew: 's_cloth', nam: 's_part', chai: 's_wood' };
 
 /* ---------- เวลา (วินาที) ---------- */
 const DAY = 210, NIGHT = 90, FULL = DAY + NIGHT;
@@ -52,6 +52,8 @@ const node = (m, t, x, y, v) => { const n = { t, x, y, i: m.nodes.length, spr: v
 const scatter = (m, t, n, vs, ok) => { let k = 0, tr = 0; while (k < n && tr++ < 9000) { const x = ri(1, m.w - 2), y = ri(1, m.h - 2); if (!free(m, x, y) || (ok && !ok(x, y))) continue; if (NODE[t].solid && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].some(d => m.solid[(y + d[1]) * m.w + x + d[0]])) continue; node(m, t, x, y, vs ? vs[k % vs.length] : 0); k++; } };
 const deco = (m, s, x, y, w = 0, h = 0, v = 1) => { m.objs.push({ s, x: (x + (w || 1) / 2) * T, y: (y + (h || 1)) * T - (w ? 1 : 3) }); if (w) msol(m, x, y, w, h, v); m.taken.add(y * m.w + x); };
 const MAPS = {};
+// ตัดถนนทับ โดยไม่กระทบลำดับของป่าเดิมในเซฟเก่า
+const carve = (m, x, y, w, h) => { mset(m, x, y, w, h, 1); for (const n of m.nodes) if (n.x >= x - 1 && n.x <= x + w && n.y >= y - 1 && n.y <= y + h) { n.cut = 1; m.solid[n.y * m.w + n.x] = 0; } m.nodes = m.nodes.filter(n => !n.cut); };
 const buildMaps = () => {
   sr(2026); // ฐาน: สถานีวิทยุบนเนิน
   let m = MAPS.base = newMap('base', 46, 34); m.taken = new Set(); m.name = 'สถานีวิทยุบนเนิน';
@@ -62,7 +64,7 @@ const buildMaps = () => {
   for (const [x, y] of [[18, 16], [28, 21]]) { deco(m, 'lamp', x, y, 1, 1); m.lights.push([(x + .5) * T, y * T - 14, 46]); }
   m.exit = { x: 0, y: 17, w: 1, h: 4, to: 'grave', tx: 93, ty: 27 }; m.start = { x: 2.5, y: 19 }; m.sp = [[0, 19], [0, 18], [22, 33], [45, 16], [30, 33], [45, 8]];
   const edge = (x, y) => (x < 5 || y < 5 || x > 40 || y > 28) && !(y > 15 && y < 22 && x < 8); scatter(m, 'tree', 34, ['tree0', 'tree1', 'pine0', 'tree3', 'pine1', 'tree4'], edge); scatter(m, 'rock', 11, 0, edge); scatter(m, 'ore', 7, 0, edge); scatter(m, 'scrap', 3, 0, edge); scatter(m, 'berry', 7, 0, edge); scatter(m, 'herb', 5, 0, edge); scatter(m, 'crate', 2, 0, edge);
-  m.ground = paintGround(m, 'base'); buildIn('base'); };
+  carve(m, 37, 18, 9, 2); carve(m, 22, 21, 2, 13); m.pal = 'base'; buildIn('base'); };
 const buildGrave = () => { let m;
   sr(1313); m = MAPS.grave = newMap('grave', 96, 64); m.taken = new Set(); m.name = 'สุสานหมอกลง';
   mset(m, 2, 26, 94, 2, 1); mset(m, 31, 16, 3, 47, 2); mset(m, 28, 25, 9, 4, 2); mset(m, 46, 12, 2, 14, 1); mset(m, 12, 28, 2, 10, 1); mset(m, 66, 18, 3, 9, 2); mset(m, 77, 28, 2, 10, 1); mset(m, 34, 46, 22, 2, 1); mset(m, 55, 46, 2, 7, 1);
@@ -76,7 +78,7 @@ const buildGrave = () => { let m;
   let gk = 0; for (const [x0, y0, nx, ny] of [[17, 14, 4, 4], [39, 18, 3, 2], [51, 14, 4, 4], [17, 31, 5, 4], [40, 31, 7, 4], [64, 32, 4, 4], [82, 12, 4, 4], [17, 48, 4, 4], [62, 50, 6, 3]]) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = x0 + i * 3, y = y0 + j * 3; if (x < m.w - 2 && free(m, x, y) && free(m, x, y + 1)) { const n = node(m, 'grave', x, y, 'grave' + (gk * 7 % 3)); m.taken.add((y + 1) * m.w + x); n.k = gk++; } }
   for (const [x, y] of [[88, 29], [48, 55]]) { deco(m, 'wreck', x, y, 3, 2, 1); m.nodes.push({ t: 'search', x, y, w: 3, h: 2, i: 900 + m.nodes.length, spr: '', l: 'ค้นรถบริษัท', loot: x > 60 ? { iron: 4, part: 3 } : { part: 3, sulfur: 3, ammo: 6 } }); }
   scatter(m, 'dead', 20, 0); scatter(m, 'tree', 26, ['pine0', 'pine1', 'tree2', 'tree4'], (x, y) => x < 14 || x > 88 || y < 7 || y > 40); scatter(m, 'tree', 6, ['tree2', 'pine0'], (x, y) => x > 3 && x < 13 && y > 19 && y < 33); scatter(m, 'tree', 14, ['tree2', 'tree4', 'pine1']); scatter(m, 'rock', 22); scatter(m, 'rock', 3, 0, (x, y) => x > 5 && x < 14 && y > 21 && y < 32); scatter(m, 'ore', 12); scatter(m, 'scrap', 18); scatter(m, 'scrap', 2, 0, (x, y) => x > 6 && x < 22 && y > 20 && y < 34); scatter(m, 'berry', 14); scatter(m, 'herb', 15); scatter(m, 'crate', 14); scatter(m, 'ash', 8);
-  m.exit = { x: 95, y: 25, w: 1, h: 4, to: 'base', tx: 2.5, ty: 19 }; m.start = { x: 5.5, y: 27 }; m.sp = [[2, 26]]; m.fog = 1; m.ground = paintGround(m, 'grave');
+  m.exit = { x: 95, y: 25, w: 1, h: 4, to: 'base', tx: 2.5, ty: 19 }; m.start = { x: 5.5, y: 27 }; m.sp = [[2, 26]]; m.fog = 1; m.pal = 'grave';
   buildIn('grave');
 };
 
@@ -93,7 +95,7 @@ const INSIDE = {
   tent: { n: 'เต็นท์ของบริษัท', par: 'grave', at: [55.5, 53.8], w: 14, h: 10, door: 6, style: 'lab', wins: [], z: 4, lights: [[3, 4, 56], [10, 4, 56]], fur: [['desk', 2, 3, 2, 1, 'ค้นรายงานอาการ', { herb: 2 }, { clue: 'c4' }], ['cab', 5, 3, 1, 1, 'ค้นตู้', { sulfur: 3, part: 2 }], ['freezer', 8, 3, 2, 1, 'เปิดตู้แช่', { herb: 4, bandage: 2 }], ['ward', 11, 3, 2, 1, 0, 0, { hide: 1 }], ['box', 2, 6, 1, 1, 'ค้นกล่องพัสดุ', { iron: 5 }], ['box', 12, 7, 1, 1, 'ค้นกล่องพัสดุ', { part: 3, cloth: 2 }]] } };
 const buildIn = par => { for (const id in INSIDE) { const d = INSIDE[id]; if (d.par != par) continue; const m = MAPS[id] = newMap(id, d.w, d.h); Object.assign(m, { id, inside: 1, par: d.par, name: d.n, style: d.style, door: d.door, wins: d.wins, rug: d.rug, at: { x: d.at[0], y: d.at[1] }, nz: d.z }); m.taken = new Set(); mset(m, 0, 0, d.w, d.h, 9); msol(m, 0, 0, d.w, 3, 2); msol(m, 0, 0, 1, d.h, 2); msol(m, d.w - 1, 0, 1, d.h, 2); msol(m, 0, d.h - 1, d.w, 1, 2); msol(m, d.door, d.h - 1, 2, 1, 0);
   for (const [s, x, y, w, h, l, loot, ex = {}] of d.fur) { if (s == 'flame') { node(m, 'flame', x, y); m.lights.push([(x + .5) * T, y * T, 30, 1]); continue; } if (s == 'valve') m.spots.valve = { x: x + w / 2, y: y + h + .4 }; msol(m, Math.floor(x), y, Math.ceil(x % 1 + w), h, 1); if (ex.hide) { m.spots.hide = { x: x + w / 2, y: y + h + .4 }; } if (s == 'radio') m.spots.radio = { x: x + w / 2, y: y + h + .4 }; if (l) m.nodes.push({ t: 'search', x, y, w, h, i: m.nodes.length, spr: 'f_' + s, l, loot: loot || {}, ...ex }); else m.objs.push({ s: 'f_' + s, x: (x + w / 2) * T, y: (y + h) * T }); }
-  m.lights.push(...d.lights.map(l => [l[0] * T, l[1] * T, l[2]])); m.exit = { x: d.door, y: d.h - 1, w: 2, h: 1, to: d.par, tx: d.at[0], ty: d.at[1] + .3 }; m.in = { x: d.door + 1, y: d.h - 1.5 }; m.sp = [[d.door, d.h - 2]]; m.ground = paintRoom(m); } };
+  m.lights.push(...d.lights.map(l => [l[0] * T, l[1] * T, l[2]])); m.exit = { x: d.door, y: d.h - 1, w: 2, h: 1, to: d.par, tx: d.at[0], ty: d.at[1] + .3 }; m.in = { x: d.door + 1, y: d.h - 1.5 }; m.sp = [[d.door, d.h - 2]]; } };
 
 /* ---------- เบาะแส: ผู้ทดลองหมายเลข 7 คือใคร ---------- */
 const CLUES = [

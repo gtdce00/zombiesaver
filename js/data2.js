@@ -46,30 +46,30 @@ const CC = () => CHAP[S ? S.ch : 1], ALLCH = [1, 2, 3];
 const gridNodes = (m, t, r, sx, sy) => { for (const [x, y, w, h] of r) for (let j = y + 1; j < y + h - 1; j += sy) for (let i = x + 1; i < x + w - 1; i += sx) if (!m.taken.has(j * m.w + i) && !m.solid[j * m.w + i]) node(m, t, i, j); };
 const lampAt = (m, L) => { for (const [x, y] of L) { deco(m, 'lamp', x, y, 1, 1); m.lights.push([(x + .5) * T, y * T - 14, 46]); } };
 const outNode = (m, x, y, w, h, l, loot, ex) => m.nodes.push({ t: 'search', x, y, w, h, i: 900 + m.nodes.length, spr: '', l, loot, ...ex });
-const fenceRow = m => { for (let x = 2; x < 94; x++) { m.objs.push({ s: 'wfence', x: (x + .5) * T, y: 62.6 * T }); msol(m, x, 62, 1, 1, 1); m.taken.add(62 * m.w + x); } };
+const fenceRow = (m, g0 = 0, g1 = 0) => { for (let x = 2; x < 94; x++) { if (x >= g0 && x <= g1) continue; m.objs.push({ s: 'wfence', x: (x + .5) * T, y: 62.6 * T }); msol(m, x, 62, 1, 1, 1); m.taken.add(62 * m.w + x); } };
 const buildVillage = () => {
   sr(2468); const m = MAPS.village = newMap('village', 96, 64); m.taken = new Set(); m.name = 'หมู่บ้านกลางทุ่งนา'; const S2 = m.spots;
   for (const [x, y, w, h] of [[3, 7, 17, 12], [52, 4, 18, 13], [75, 4, 17, 12], [5, 50, 18, 11], [53, 46, 24, 14]]) mset(m, x, y, w, h, 4);
   mset(m, 42, 0, 3, 21, 8); mset(m, 44, 18, 3, 29, 8); mset(m, 46, 44, 3, 20, 8); for (let i = 0; i < m.w * m.h; i++) if (m.kind[i] == 8) m.solid[i] = 1;
-  mset(m, 2, 30, 94, 2, 1); mset(m, 39, 10, 2, 20, 1); mset(m, 59, 26, 2, 4, 1); mset(m, 75, 25, 2, 5, 1); mset(m, 89, 32, 2, 11, 1); mset(m, 84, 41, 5, 2, 1); mset(m, 35, 32, 2, 20, 1); mset(m, 30, 50, 5, 2, 1); mset(m, 13, 32, 2, 15, 1); mset(m, 17, 28, 2, 2, 1); mset(m, 27, 27, 2, 3, 1);
+  mset(m, 0, 30, 96, 2, 1); mset(m, 49, 0, 2, 30, 1); mset(m, 39, 10, 2, 20, 1); mset(m, 59, 26, 2, 4, 1); mset(m, 75, 25, 2, 5, 1); mset(m, 89, 32, 2, 11, 1); mset(m, 84, 41, 5, 2, 1); mset(m, 35, 32, 2, 20, 1); mset(m, 30, 50, 5, 2, 1); mset(m, 13, 32, 2, 15, 1); mset(m, 17, 28, 2, 2, 1); mset(m, 27, 27, 2, 3, 1);
   for (const [x, y, w, h] of [[43, 29, 5, 4], [45, 52, 5, 2], [41, 13, 5, 2]]) { mset(m, x, y, w, h, 6); msol(m, x, y, w, h, 0); }
   deco(m, 'pumph', 37, 6, 5, 3, 2); deco(m, 'barn', 16, 24, 4, 3, 2); deco(m, 'vh_thong', 25, 23, 5, 3, 2); deco(m, 'pen', 7, 40, 7, 3, 1); deco(m, 'mill', 28, 46, 6, 3, 2); deco(m, 'vh_maew', 57, 22, 5, 3, 2); deco(m, 'vh_head', 73, 21, 5, 3, 2); deco(m, 'grocer', 83, 37, 5, 3, 2); deco(m, 'well', 66, 33, 2, 1); deco(m, 'well', 21, 33, 2, 1);
   Object.assign(S2, { pump: { x: 39.5, y: 9.8 }, barn: { x: 18, y: 27.8 }, thouse: { x: 27.5, y: 26.8 }, pen: { x: 10.5, y: 43.8 }, mill: { x: 31, y: 49.8 }, mhouse: { x: 59.5, y: 25.8 }, phouse: { x: 75.5, y: 24.8 }, grocer: { x: 85.5, y: 40.8 }, well: { x: 67, y: 34.7 }, well2: { x: 22, y: 34.7 }, t0: { x: 40.4, y: 17.5 }, t1: { x: 47.6, y: 38.5 }, t2: { x: 45.4, y: 56.5 } });
   for (const k in S2) for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) m.taken.add((Math.floor(S2[k].y) + j) * m.w + Math.floor(S2[k].x) + i);
   outNode(m, 7, 40, 7, 3, 'ค้นรางน้ำในคอก', { bone: 3, rawf: 3 }, { clue: 'v2' });
   for (const [x, y] of [[69, 27], [24, 56], [6, 25]]) if (free(m, x, y)) { deco(m, 'wreck', x, y, 3, 2, 1); outNode(m, x, y, 3, 2, 'ค้นรถบริษัท', x == 69 ? { iron: 5, part: 3 } : x == 24 ? { part: 4, sulfur: 3 } : { ammo: 10, iron: 3 }); }
-  for (const [x, y] of [[10, 12], [60, 9], [84, 9], [14, 55], [66, 53]]) deco(m, 'scare', x, y, 1, 1); for (const [x, y] of [[22, 20], [32, 27], [50, 19], [70, 19], [80, 27], [51, 42], [25, 44], [80, 45], [5, 34]]) deco(m, 'hay', x, y, 1, 1);
+  for (const [x, y] of [[10, 12], [60, 9], [84, 9], [14, 55], [66, 53]]) deco(m, 'scare', x, y, 1, 1); for (const [x, y] of [[22, 20], [32, 27], [54, 20], [70, 19], [80, 27], [51, 42], [25, 44], [80, 45], [5, 34]]) deco(m, 'hay', x, y, 1, 1);
   for (const [x, y] of [[62, 25], [63, 26], [31, 26], [79, 24], [89, 40], [23, 24], [56, 27]]) if (free(m, x, y)) deco(m, 'jar', x, y, 1, 1);
-  lampAt(m, [[92, 28], [82, 33], [64, 29], [56, 33], [49, 28], [41, 33], [33, 28], [24, 28], [15, 33], [41, 9], [37, 51]]); m.lights.push([59.5 * T, 24 * T, 44], [75.5 * T, 23 * T, 44], [85.5 * T, 39 * T, 44]);
+  lampAt(m, [[92, 28], [82, 33], [64, 29], [56, 33], [52, 28], [41, 33], [33, 28], [24, 28], [15, 33], [41, 9], [37, 51]]); m.lights.push([59.5 * T, 24 * T, 44], [75.5 * T, 23 * T, 44], [85.5 * T, 39 * T, 44]);
   gridNodes(m, 'rice', [[4, 8, 15, 10], [53, 5, 16, 11], [76, 5, 15, 10], [6, 51, 16, 9], [54, 47, 22, 12]], 3, 2);
   for (const [x, y] of [[21, 25], [22, 27], [32, 24], [55, 24], [64, 23], [64, 25], [80, 21], [71, 22], [81, 40], [82, 36], [27, 43], [36, 45], [16, 37], [51, 56]]) if (free(m, x, y)) node(m, 'banana', x, y);
   scatter(m, 'tree', 16, ['palm0', 'palm1'], (x, y) => y < 26 || y > 34); scatter(m, 'tree', 34, ['tree0', 'tree1', 'palm0', 'tree3'], (x, y) => x < 5 || x > 90 || y < 4 || y > 42 || (x > 20 && x < 38)); scatter(m, 'tree', 6, ['tree1', 'palm1'], (x, y) => x > 78 && y > 33 && y < 58);
   scatter(m, 'rock', 22); scatter(m, 'ore', 13); scatter(m, 'scrap', 20, ['scrap', 'bike']); scatter(m, 'berry', 8); scatter(m, 'herb', 18); scatter(m, 'crate', 15); scatter(m, 'ash', 9);
-  fenceRow(m); m.exit = { x: 95, y: 28, w: 1, h: 6, to: 'base', tx: 2.5, ty: 19 }; m.start = { x: 93, y: 30.6 }; m.sp = [[2, 30]]; m.ground = paintGround(m, 'village'); buildIn('village'); };
-const cleanCanal = () => { const m = MAPS.village; if (!m || m.clean) return; m.clean = 1; for (let i = 0; i < m.kind.length; i++) if (m.kind[i] == 8) m.kind[i] = 3; m.ground = paintGround(m, 'village'); delete waterT.village; };
+  fenceRow(m); m.exit = { x: 95, y: 28, w: 1, h: 6, to: 'base', tx: 2.5, ty: 19 }; m.start = { x: 93, y: 30.6 }; m.sp = [[2, 30]]; m.pal = 'village'; buildIn('village'); };
+const cleanCanal = () => { const m = MAPS.village; if (!m || m.clean) return; m.clean = 1; for (let i = 0; i < m.kind.length; i++) if (m.kind[i] == 8) m.kind[i] = 3; if (m.ground) { m.ground.width = 1; m.ground = null; } m.thumb = null; delete waterT.village; };
 const buildSchool = () => {
   sr(9753); const m = MAPS.school = newMap('school', 96, 64); m.taken = new Set(); m.name = 'โรงเรียนร้าง'; const S2 = m.spots;
-  mset(m, 34, 26, 28, 19, 7); for (const a of [[62, 30, 34, 2], [34, 21, 30, 5], [18, 26, 16, 2], [18, 42, 16, 2], [74, 24, 2, 6], [87, 32, 2, 11], [82, 42, 5, 2], [34, 54, 42, 2], [62, 32, 2, 22], [30, 28, 2, 14]]) mset(m, ...a, 5);
+  mset(m, 34, 26, 28, 19, 7); for (const a of [[62, 30, 34, 2], [34, 21, 30, 5], [18, 26, 16, 2], [18, 42, 16, 2], [0, 30, 32, 2], [50, 56, 3, 8], [74, 24, 2, 6], [87, 32, 2, 11], [82, 42, 5, 2], [34, 54, 42, 2], [62, 32, 2, 22], [30, 28, 2, 14]]) mset(m, ...a, 5);
   for (let j = 0; j < 5; j++) mset(m, 7 + (j % 4 == 0), 7 + j, 8 - 2 * (j % 4 == 0), 1, 3); for (let i = 0; i < m.w * m.h; i++) if (m.kind[i] == 3) m.solid[i] = 1;
   deco(m, 'sch_main', 36, 16, 14, 4, 2); deco(m, 'sch_off', 56, 17, 7, 3, 2); deco(m, 'sch_lib', 20, 22, 7, 3, 2); deco(m, 'sch_nurse', 72, 20, 5, 3, 2); deco(m, 'sch_comp', 20, 38, 7, 3, 2); deco(m, 'sch_cant', 40, 50, 10, 3, 2); deco(m, 'shed', 70, 50, 4, 3, 2); deco(m, 'sch_coop', 80, 38, 5, 3, 2);
   deco(m, 'belltw', 65, 23, 2, 1, 1); deco(m, 'flagp', 47, 27, 1, 1); deco(m, 'goalp', 35, 34, 1, 3, 1); deco(m, 'goalp', 60, 34, 1, 3, 1); deco(m, 'slide', 10, 48, 3, 1, 1); deco(m, 'swing', 12, 55, 3, 1, 1); deco(m, 'taps', 53, 51, 3, 1, 1); deco(m, 'well', 84, 24, 2, 1);
@@ -80,10 +80,9 @@ const buildSchool = () => {
   for (const [x, y] of [[52, 14], [54, 15], [33, 18], [31, 20], [50, 47], [37, 48], [66, 18], [18, 36], [29, 37], [68, 46], [77, 44], [34, 57], [14, 24], [16, 44]]) if (free(m, x, y)) node(m, 'desks', x, y);
   scatter(m, 'tree', 46, ['tree0', 'tree1', 'tree3', 'tree4', 'banana', 'pine0'].filter(n => n != 'banana'), (x, y) => x < 6 || x > 88 || y < 7 || y > 57 || (x > 8 && x < 18 && y > 14) || (x > 64 && y > 32 && y < 48)); scatter(m, 'tree', 8, ['tree1', 'tree3'], (x, y) => x > 30 && x < 70 && y < 14);
   scatter(m, 'rock', 22); scatter(m, 'ore', 12); scatter(m, 'scrap', 22, ['bike', 'scrap', 'bike']); scatter(m, 'berry', 16); scatter(m, 'herb', 17); scatter(m, 'crate', 16); scatter(m, 'ash', 9);
-  fenceRow(m); m.exit = { x: 95, y: 28, w: 1, h: 6, to: 'base', tx: 2.5, ty: 19 }; m.start = { x: 93, y: 30.6 }; m.sp = [[2, 30]]; m.ground = paintGround(m, 'school'); buildIn('school'); };
+  fenceRow(m, 49, 53); m.exit = { x: 95, y: 28, w: 1, h: 6, to: 'base', tx: 2.5, ty: 19 }; m.start = { x: 93, y: 30.6 }; m.sp = [[2, 30]]; m.pal = 'school'; buildIn('school'); };
 const BUILD = { grave: () => buildGrave(), village: buildVillage, school: buildSchool };
-// สร้างฉากของบทที่เล่นเท่านั้น เพื่อประหยัดหน่วยความจำมือถือ
-let curCh = 0; const ensureCh = n => { if (curCh == n) return; for (const k in MAPS) if (k != 'base' && MAPS[k].par != 'base') { const c = MAPS[k].ground; if (c) c.width = c.height = 1; delete MAPS[k]; delete nodeIx[k]; delete waterT[k]; delete tufts[k]; } curCh = n; BUILD[CHAP[n].map](); Object.assign(MAPS.base.exit, { to: CHAP[n].map, tx: CHAP[n].ent[0], ty: CHAP[n].ent[1] }); };
+let curCh = 0; const ensureCh = n => { curCh = n; for (const k in BUILD) if (!MAPS[k]) BUILD[k](); };
 
 /* ---------- ในอาคาร ---------- */
 const W1 = (x, y) => ['ward', x, y, 2, 1, 0, 0, { hide: 1 }];

@@ -61,25 +61,25 @@ h1{margin:0;font-size:clamp(44px,12vmin,104px);line-height:1;color:#ffe08a;text-
 #usel{position:absolute;right:98px;bottom:78px;background:var(--ink);color:#fff;font-weight:600;font-size:14px;padding:2px 8px;white-space:nowrap;transform:translateX(0)}
 #stickR{position:absolute;right:0;bottom:0;display:none;touch-action:none}#stickR .stk{position:relative}.dual #stickR{display:block}.dual #atk{display:none}.dual #use{right:122px}.dual #usel{right:122px}.dual #wp{right:28px;bottom:118px}
 #quick{position:absolute;left:50%;bottom:var(--b);transform:translateX(-50%);display:flex;gap:4px}#quick button{position:relative;width:46px;height:46px;padding:0}#quick .no{opacity:.5}kbd{display:none}
-#toast{position:absolute;left:50%;top:clamp(92px,27%,170px);transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:600;padding:6px 14px;text-align:center;max-width:min(80vw,520px);width:max-content}
+#toast{position:absolute;left:50%;top:clamp(118px,31%,180px);transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:600;padding:6px 14px;text-align:center;max-width:min(80vw,520px);width:max-content}
 @media(hover:hover) and (pointer:fine){kbd{display:block;position:absolute;left:3px;top:2px;font-size:13px;line-height:1;color:var(--wood2)}}
 @media(max-width:640px){#mid{top:calc(var(--t) + 66px);width:92vw}#toast{top:calc(var(--t) + 150px)}#mini{width:88px}#quick{bottom:calc(var(--b) + 160px);left:auto;right:var(--r);transform:none}#menu button{min-width:44px}#menu span{display:none}}
-.building #act,.building #quick,.building #padL .stk:not(.act){display:none}
+.building #goal,.building #nextb{display:none}.building #toast{top:calc(var(--t) + 44px)}.building #act,.building #quick,.building #padL .stk:not(.act){display:none}
 #build{position:absolute;left:0;right:0;bottom:0;padding:8px var(--r) var(--b) var(--l);background:rgba(42,26,46,.82);display:flex;gap:8px;pointer-events:auto;align-items:stretch}
 #tray{display:flex;gap:6px;overflow-x:auto;flex:1;touch-action:pan-x}#tray button{flex:none;display:grid;justify-items:center;padding:4px 8px;font-size:14px;line-height:1.2;min-width:92px}#tray .on{background:#ffd24a}#tray .no{opacity:.6}small{font:400 13px/1.2 "Bai Jamjuree",sans-serif}
 small i,.c i{font-style:normal;margin-right:5px;white-space:nowrap}small .ic{width:14px;height:14px}.lack{color:#c0281e;font-weight:700}
-#bb{display:grid;gap:6px}#bb button{min-width:84px}
-.building #padL{bottom:110px;height:50%}
+#bb{display:grid;gap:5px;grid-template-columns:repeat(3,auto)}#bb button{min-width:74px;padding:4px 8px;font-size:15px;min-height:44px}#bend{grid-column:span 2}#nextb{min-height:38px;padding:4px 14px;font-size:15px}.lv{display:inline-block;position:relative;font:700 13px/1 "Chakra Petch",sans-serif;background:var(--ink);color:#ffe9b0;padding:3px 6px 6px;min-width:46px}.lv i{position:absolute;left:6px;bottom:2px;height:2px;background:#7ce08a}#wmap{display:block;width:100%;min-width:760px}
+.building #padL{bottom:112px;width:150px;height:150px}.building #padL .stk{display:block!important}#cv{touch-action:none}
 #rot{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);color:#fff;font-size:13px;background:var(--ink);padding:2px 8px;white-space:nowrap;pointer-events:none}
 </style>
 <section id="hud" hidden>
 <div id="padL"><div class="stk"><i id="knobL"></i></div></div>
 <div id="st" class="box"><figure><img id="who" alt=""><span id="whon"></span></figure><div style="display:grid;gap:3px"><div class="b"><span>เลือด</span><div><i id="hp"></i></div><span></span></div><div class="b"><span>อิ่ม</span><div><i id="hg"></i></div><span></span></div><div class="b"><span>น้ำ</span><div><i id="th"></i></div><span></span></div></div></div>
-<div id="mid"><div id="clk" class="box"><span id="day"></span><div><i id="clock"></i></div><span id="left"></span></div><div id="goal"></div><div id="boss" hidden><span id="bosst"></span><i id="bosshp"></i></div></div>
+<div id="mid"><div id="clk" class="box"><span id="day"></span><div><i id="clock"></i></div><span id="left"></span></div><div id="goal"></div><button id="nextb" class="go" hidden></button><div id="boss" hidden><span id="bosst"></span><i id="bosshp"></i></div></div>
 <div id="menu"><button data-open="craft" id="mc"><span>คราฟ</span></button><button data-open="build" id="mb"><span>สร้าง</span></button><button data-open="jobs" id="mj"><span>สั่งงาน</span></button><button data-open="opt" id="mo"><span>เมนู</span></button></div>
 <button id="minib" data-open="map" aria-label="เปิดแผนที่"><canvas id="mini"></canvas></button><div id="quick"></div>
 <div id="act"><span id="usel"></span><button id="use" aria-label="ใช้"></button><button id="wp" aria-label="เปลี่ยนอาวุธ"></button><button id="atk" aria-label="โจมตี"><span id="atki"></span></button><div id="stickR"><div class="stk"><i id="knobR"></i></div></div></div>
-<div id="build" hidden><div id="tray"></div><div id="bb"><button id="put" class="go">วาง</button><button id="bend">เสร็จ</button></div></div>
+<div id="build" hidden><div id="tray"></div><div id="bb"><button id="bmode">ลากเส้น</button><button id="put" class="go">วาง</button><button id="bundo">เลิกทำ</button><button id="bfill">เติมวัสดุ</button><button id="bend">เสร็จ</button></div></div>
 <div id="toast" role="status" hidden></div></section>
 <style>
 #dlg{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100vw - 20px));max-height:calc(100% - 16px);overflow:auto;padding:16px 18px;display:grid;grid-template-columns:72px 1fr;gap:4px 14px;cursor:pointer;touch-action:pan-y}
@@ -102,6 +102,6 @@ small i,.c i{font-style:normal;margin-right:5px;white-space:nowrap}small .ic{wid
 <section id="cut" class="full" hidden><canvas id="cutc" width="480" height="270"></canvas><p id="cutt"></p></section>
 <section id="card" class="veil" hidden><div id="cardb" class="box"></div></section>
 <div id="rot" hidden>หมุนเป็นแนวนอนจะเล่นถนัดกว่า</div>
-<script src="js/art.js"></script><script src="js/art2.js"></script><script src="js/data.js"></script><script src="js/data2.js"></script><script src="js/game.js"></script><script src="js/render.js"></script><script src="js/story.js"></script><script src="js/story2.js"></script><script src="js/ui.js"></script>
+<script src="js/art.js"></script><script src="js/art2.js"></script><script src="js/data.js"></script><script src="js/data2.js"></script><script src="js/game.js"></script><script src="js/village.js"></script><script src="js/render.js"></script><script src="js/story.js"></script><script src="js/story2.js"></script><script src="js/ui.js"></script>
 <script>for(const [i,n] of [['mc','axe'],['mb','hammer'],['mj','note'],['mo','part'],['use','hand']])document.getElementById(i).insertAdjacentHTML('afterbegin',icon(n));</script>
 </body></html>
